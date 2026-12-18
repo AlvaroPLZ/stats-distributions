@@ -236,3 +236,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 2p
   .toc-group-label { display: none; }
   .hero { padding: 36px 0 28px; }
 }
+
+/* Casilla de verificación (p. ej. vincular λ entre Poisson y Gamma) */
+.check { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin-top: 12px; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
