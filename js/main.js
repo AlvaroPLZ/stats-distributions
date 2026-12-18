@@ -45,8 +45,13 @@ function observe() {
     (entries) => {
       for (const e of entries) {
         const b = blocks.find((x) => x.node === e.target);
-        if (e.isIntersecting) b.obj.init();
-        else b.obj.pause?.();
+        if (e.isIntersecting) {
+          nearScreen.add(b.obj);
+          pump();
+        } else {
+          nearScreen.delete(b.obj);
+          b.obj.pause?.();
+        }
       }
     },
     { rootMargin: '300px 0px' },
@@ -63,7 +68,11 @@ function observe() {
         const a = links.get(e.target.id);
         if (a) {
           a.classList.add('active');
-          a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          // No usar scrollIntoView: también puede mover la página y pelear con el scroll del usuario.
+          const bar = document.getElementById('toc');
+          const r = a.getBoundingClientRect();
+          const br = bar.getBoundingClientRect();
+          if (r.left < br.left || r.right > br.right) bar.scrollLeft += r.left - br.left - 40;
         }
       }
     },
@@ -88,6 +97,48 @@ function setupTheme() {
   });
 }
 
+// ───────────── Planificador de dibujo ─────────────
+// El primer dibujo de una gráfica Plotly bloquea la página ~100 ms. Para que el scroll
+// no se trabe, nunca se dibuja mientras el usuario se desplaza:
+//   1. Secciones cerca de la pantalla: se dibujan en cuanto el scroll se detiene 150 ms.
+//   2. El resto: se pre-dibujan en segundo plano, una a la vez, tras 400 ms de quietud.
+const nearScreen = new Set();
+let lastScroll = 0;
+let pumpTimer = null;
+const QUIET_VISIBLE = 150;
+const QUIET_BACKGROUND = 400;
+const whenIdle = window.requestIdleCallback
+  ? (fn) => requestIdleCallback(fn, { timeout: 1000 })
+  : (fn) => setTimeout(fn, 50);
+
+function schedule(ms) {
+  clearTimeout(pumpTimer);
+  pumpTimer = setTimeout(pump, ms);
+}
+
+function pump() {
+  const quiet = performance.now() - lastScroll;
+  const visible = blocks.find((b) => nearScreen.has(b.obj) && !b.obj.initialized);
+  if (visible) {
+    if (quiet < QUIET_VISIBLE) return schedule(QUIET_VISIBLE - quiet + 10);
+    visible.obj.init();
+    return schedule(40);
+  }
+  const rest = blocks.find((b) => !b.obj.initialized);
+  if (!rest) return;
+  if (quiet < QUIET_BACKGROUND) return schedule(QUIET_BACKGROUND - quiet + 10);
+  whenIdle(() => {
+    if (performance.now() - lastScroll >= QUIET_BACKGROUND && !rest.obj.initialized) rest.obj.init();
+    schedule(80);
+  });
+}
+
+addEventListener('scroll', () => {
+  lastScroll = performance.now();
+  schedule(QUIET_VISIBLE + 10);
+}, { passive: true });
+
 buildPage();
 observe();
 setupTheme();
+schedule(300);

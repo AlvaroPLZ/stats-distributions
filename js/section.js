@@ -422,10 +422,12 @@ export class DistSection {
     this.computeTheory();
     this.yTop = this.theoryTop();
     this.rebin();
-    this.draw();
+    this.draw({ only: 'dens' });
+    setTimeout(() => this.draw({ only: 'cdf' }), 0);
   }
 
-  draw() {
+  /** @param {{only?: 'dens'|'cdf'}} opts dibujar solo una de las dos gráficas */
+  draw({ only } = {}) {
     if (!this.initialized) return;
     const c = this.cfg;
     const t = theme();
@@ -488,7 +490,7 @@ export class DistSection {
     densLayout.annotations = annotations;
     densLayout.margin.t = 34;
     if (this.d.discrete && hi - lo <= 32) densLayout.xaxis.dtick = 1;
-    plot(this.densDiv, dens, densLayout);
+    if (only !== 'cdf') plot(this.densDiv, dens, densLayout);
 
     // --- CDF ---
     const cdf = [];
@@ -516,7 +518,7 @@ export class DistSection {
     cdfLayout.xaxis.range = densLayout.xaxis.range;
     cdfLayout.yaxis.range = [0, 1.04];
     if (densLayout.xaxis.dtick) cdfLayout.xaxis.dtick = 1;
-    plot(this.cdfDiv, cdf, cdfLayout);
+    if (only !== 'dens') plot(this.cdfDiv, cdf, cdfLayout);
 
     // Muestras fuera de la ventana visible
     const out = emp ? emp.below + emp.above : 0;

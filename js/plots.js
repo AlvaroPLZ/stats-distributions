@@ -32,12 +32,14 @@ export function baseLayout({ xTitle, yTitle, height = 320, xType = 'linear', yTy
     zerolinecolor: t.grid,
     linecolor: t.grid,
     tickfont: { size: 11, color: t.muted },
-    automargin: true,
+    // Sin automargin: obliga a Plotly a redibujar varias veces y a recalcular el
+    // layout de toda la página (muy costoso en una página larga). Márgenes fijos.
+    automargin: false,
     fixedrange: true,
   });
   return {
     height,
-    margin: { l: 52, r: 12, t: 12, b: 44 },
+    margin: { l: 62, r: 14, t: 34, b: 48 },
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: { family: cssVar('--font'), color: t.text },
