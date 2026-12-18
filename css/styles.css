@@ -204,7 +204,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 2p
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
 .btn-ghost { background: transparent; }
-.btn-small { font-size: 0.8rem; padding: 4px 10px; }
+.btn-small { font-size: 0.8rem; padding: 4px 10px; white-space: nowrap; }
 
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .seg button {
@@ -234,6 +234,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 2p
 }
 @media (max-width: 520px) {
   .wrap { padding: 0 14px; }
+  .brand { font-size: 0.95rem; }
+  .btn-label { display: none; }
+  .plot-head h4 { font-size: 0.72rem; }
   .toc-group-label { display: none; }
   .hero { padding: 36px 0 28px; }
 }

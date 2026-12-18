@@ -76,7 +76,7 @@ function setupTheme() {
   const btn = document.getElementById('theme-toggle');
   const label = () => {
     const dark = document.documentElement.dataset.theme === 'oscuro';
-    btn.textContent = dark ? '☀️ Modo claro' : '🌙 Modo oscuro';
+    btn.innerHTML = dark ? '☀️<span class="btn-label"> Modo claro</span>' : '🌙<span class="btn-label"> Modo oscuro</span>';
   };
   label();
   btn.addEventListener('click', () => {
