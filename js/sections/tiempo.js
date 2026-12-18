@@ -1,5 +1,6 @@
 // Familia 2 — Goles en el tiempo: Poisson y Gamma (con la misma λ).
 import { el, fmt, fmtFixed } from '../ui.js';
+import { PoissonGammaPanel } from '../panels.js';
 
 const lambdaParam = {
   key: 'lambda', label: 'Ritmo de goles', symbol: '\\lambda',
@@ -116,7 +117,7 @@ export const FAMILY = {
   intro: `Si los goles llegan al azar a un ritmo constante, hay dos preguntas naturales: <em>¿cuántos</em>
     goles caben en un partido? (Poisson, discreta) y <em>¿cuánto hay que esperar</em> para ver $k$ goles?
     (Gamma, continua). Son dos caras del mismo proceso y comparten el parámetro $\\lambda$.`,
-  items: [poisson, gamma],
+  items: [poisson, gamma, { id: 'poisson-gamma', tocLabel: 'Poisson ↔ Gamma', create: (registry) => new PoissonGammaPanel(registry) }],
   link(registry) {
     const P = registry.get('poisson');
     const G = registry.get('gamma');

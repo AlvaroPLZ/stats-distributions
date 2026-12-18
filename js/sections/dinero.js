@@ -1,6 +1,7 @@
 // Familia 3 — Jugadores y dinero: Normal, Log-normal y Pareto.
 import { DISTS } from '../dist.js';
 import { fmt, fmtFixed } from '../ui.js';
+import { TailsPanel } from '../panels.js';
 
 const mdp = (v) => `${fmtFixed(v, v < 10 ? 1 : 0)} MDP`;
 
@@ -154,5 +155,5 @@ export const FAMILY = {
     <em>multiplican</em> (salarios) sale una Log-normal con cola a la derecha. Y en la élite aparecen las
     leyes de potencia (Pareto), donde los extremos dominan. Todos los salarios están en millones de pesos
     al año y son <strong>ilustrativos</strong>.`,
-  items: [normal, lognormal, pareto],
+  items: [normal, lognormal, pareto, { id: 'lognormal-vs-pareto', tocLabel: 'LN vs Pareto', create: () => new TailsPanel() }],
 };

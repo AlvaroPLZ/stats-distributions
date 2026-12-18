@@ -240,3 +240,36 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 6px 0 2p
 /* Casilla de verificación (p. ej. vincular λ entre Poisson y Gamma) */
 .check { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin-top: 12px; cursor: pointer; }
 .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* Cuerpo de los paneles */
+.panel-body { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 28px; align-items: start; }
+.panel-plots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; min-width: 0; }
+.panel-plots h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+.identity { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.identity .katex-display { margin: 6px 0; }
+.muted { color: var(--muted); font-size: 0.85em; }
+
+/* Línea de tiempo del partido simulado */
+.match { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 14px; }
+.match-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.match-head h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.timeline { position: relative; height: 64px; margin: 8px 12px 0; }
+.tl-track { position: absolute; left: 0; right: 0; top: 30px; height: 6px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--accent-soft) 0 40px, color-mix(in srgb, var(--accent) 22%, var(--accent-soft)) 40px 80px); }
+.tl-tick { position: absolute; top: 42px; transform: translateX(-50%); font-size: 0.72rem; color: var(--muted); }
+.tl-cut { position: absolute; top: 4px; bottom: 22px; border-left: 2px dashed var(--mean); }
+.tl-cut span { position: absolute; top: -4px; left: 4px; font-size: 0.75rem; color: var(--mean); white-space: nowrap; }
+.tl-goal { position: absolute; top: 18px; transform: translateX(-50%); font-size: 1.05rem; line-height: 1; filter: grayscale(0.3); }
+.tl-goal.tl-k { font-size: 1.45rem; top: 13px; filter: none; text-shadow: 0 0 6px var(--hist); }
+.match-text { font-size: 0.92rem; margin: 6px 0 0; }
+
+/* Tabla de colas */
+.tails-table { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.tails-table table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.tails-table th { text-align: right; font-weight: 600; color: var(--muted); padding: 4px 4px; border-bottom: 1px solid var(--border); }
+.tails-table th:first-child, .tails-table td:first-child { text-align: left; }
+.tails-table td { text-align: right; padding: 6px 4px; border-bottom: 1px dashed var(--border); vertical-align: top; }
+
+@media (max-width: 1100px) { .panel-plots { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .panel-body { grid-template-columns: 1fr; } }
+.tl-cut-left span { left: auto; right: 4px; }
