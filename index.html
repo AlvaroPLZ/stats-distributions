@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Distribuciones en la cancha · Explorador interactivo de probabilidad</title>
+  <meta name="description" content="Explorador interactivo de distribuciones de probabilidad explicadas con futbol: sliders, PMF/PDF, CDF y simulaciones.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <script>
+    // Aplicar el tema guardado antes de pintar (evita parpadeo).
+    (function () {
+      var t = localStorage.getItem('tema');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/plotly-basic.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#inicio"><span aria-hidden="true">⚽</span> Distribuciones en la cancha</a>
+      <button id="theme-toggle" class="btn btn-ghost btn-small" type="button" aria-label="Cambiar entre modo claro y oscuro">🌙 Modo oscuro</button>
+    </div>
+    <nav class="toc" aria-label="Índice de distribuciones">
+      <div class="wrap" id="toc"></div>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    <section class="hero" id="inicio">
+      <div class="wrap">
+        <p class="eyebrow">Herramientas Estadísticas y Computacionales · Proyecto final</p>
+        <h1>Diez distribuciones de probabilidad,<br>una sola historia: el futbol</h1>
+        <p class="lead">
+          Cada distribución empieza con una pregunta de cancha. Mueve los parámetros, observa la
+          función de masa o de densidad y la acumulada, y luego <strong>simula</strong>: verás cómo un
+          histograma construido muestra por muestra se acerca a la curva teórica.
+        </p>
+        <div class="callout" role="note">
+          <strong>Valores ilustrativos.</strong> Todos los números por default (probabilidades de
+          anotar, goles por partido, estaturas, salarios, etc.) están elegidos para que el ejemplo se
+          entienda. <em>No son datos reales</em> de ninguna liga, equipo o jugador.
+        </div>
+        <ol class="howto">
+          <li><strong>Lee la pregunta</strong> y la historia de cada sección.</li>
+          <li><strong>Mueve los sliders</strong>: cada parámetro está explicado en palabras.</li>
+          <li><strong>Compara</strong> la PMF/PDF con la CDF; la línea punteada roja es la media y la franja sombreada, media ± σ.</li>
+          <li><strong>Presiona «Simular»</strong> y acelera con ×10 o ×100.</li>
+        </ol>
+      </div>
+    </section>
+
+    <div id="families"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Hecho con HTML, CSS y JavaScript, sin servidor. Gráficas con
+        <a href="https://plotly.com/javascript/">Plotly.js</a> y fórmulas con
+        <a href="https://katex.org/">KaTeX</a>. Las fórmulas se verificaron contra
+        <code>scipy.stats</code>.
+      </p>
+      <p>Todos los valores numéricos de los ejemplos son ilustrativos.</p>
+    </div>
+  </footer>
+  <noscript><p class="wrap">Esta página necesita JavaScript para dibujar las gráficas y las simulaciones.</p></noscript>
+</body>
+</html>
