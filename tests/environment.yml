@@ -1,0 +1,11 @@
+# Entorno SOLO para las pruebas locales (la app no lo necesita).
+#   conda env create -f tests/environment.yml
+#   conda run -n stats-dist python tests/verify_scipy.py
+name: stats-dist
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - nodejs
