@@ -14,6 +14,7 @@
 //   beta         {a, b}
 //   betabinom    {n, a, b}
 //   exponential  {lambda}        minutos hasta el 1er gol, λ en goles por partido
+//   hypergeom    {N, K, n}       delanteros (K de N convocados) entre n titulares elegidos sin reemplazo
 //
 // Los muestreadores siguen la "historia" cuando es posible (penal por penal,
 // tiro por tiro, goles que llegan en el tiempo) en lugar del algoritmo más rápido.
@@ -141,6 +142,39 @@ export const DISTS = {
       let t = 0;
       for (let i = 0; i < k; i++) t += exponential(rng, rate);
       return t;
+    },
+  },
+
+  hypergeom: {
+    discrete: true,
+    lower: ({ N, K, n }) => Math.max(0, n - (N - K)),
+    upper: ({ K, n }) => Math.min(n, K),
+    pmf(x, { N, K, n }) {
+      if (!isInt(x) || x < Math.max(0, n - (N - K)) || x > Math.min(n, K)) return 0;
+      return Math.exp(lchoose(K, x) + lchoose(N - K, n - x) - lchoose(N, n));
+    },
+    cdf(x, params) {
+      const lo = DISTS.hypergeom.lower(params);
+      if (x < lo) return 0;
+      if (x >= DISTS.hypergeom.upper(params)) return 1;
+      return sumPmf((i) => DISTS.hypergeom.pmf(i, params), lo, x);
+    },
+    mean: ({ N, K, n }) => (n * K) / N,
+    variance: ({ N, K, n }) => ((n * K) / N) * ((N - K) / N) * ((N - n) / (N - 1)),
+    // El DT elige a los titulares uno por uno, sin repetir: la probabilidad de que
+    // el siguiente sea delantero depende de cuántos delanteros quedan.
+    sample(rng, { N, K, n }) {
+      let quedan = N;
+      let delanteros = K;
+      let x = 0;
+      for (let i = 0; i < n; i++) {
+        if (rng() < delanteros / quedan) {
+          x++;
+          delanteros--;
+        }
+        quedan--;
+      }
+      return x;
     },
   },
 

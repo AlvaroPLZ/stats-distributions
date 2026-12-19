@@ -54,12 +54,14 @@ def scipy_dist(name, p):
         return stats.gumbel_r(loc=p["mu"], scale=p["beta"])
     if name == "beta":
         return stats.beta(p["a"], p["b"])
+    if name == "hypergeom":  # scipy: hypergeom(M=total, n=éxitos, N=extracciones)
+        return stats.hypergeom(M=p["N"], n=p["K"], N=p["n"])
     if name == "betabinom":
         return stats.betabinom(p["n"], p["a"], p["b"])
     raise ValueError(name)
 
 
-DISCRETE = {"binomial", "geometric", "negbinomial", "poisson", "betabinom"}
+DISCRETE = {"binomial", "geometric", "negbinomial", "poisson", "betabinom", "hypergeom"}
 NO_SAMPLER = {"beta", "betabinom"}
 
 CASES = {
@@ -75,6 +77,7 @@ CASES = {
     "weibull": [dict(k=0.6, **{"lambda": 18}), dict(k=1, **{"lambda": 18}), dict(k=1.5, **{"lambda": 18}), dict(k=3.5, **{"lambda": 6})],
     "gumbel": [dict(mu=110, beta=6), dict(mu=0, beta=1)],
     "beta": [dict(a=1, b=1), dict(a=0.5, b=0.5), dict(a=8, b=2), dict(a=30, b=12), dict(a=2.5, b=7.3)],
+    "hypergeom": [dict(N=23, K=6, n=11), dict(N=15, K=10, n=15), dict(N=30, K=1, n=5), dict(N=20, K=10, n=12), dict(N=15, K=10, n=8)],
     "betabinom": [dict(n=5, a=1, b=1), dict(n=10, a=8, b=2), dict(n=20, a=30, b=12)],
 }
 
@@ -137,7 +140,8 @@ def main():
     for (name, p, d, xs), ev, qv in zip(meta, res["evals"], res["quantiles"]):
         tag = f"{name}{p}"
         ref_dens = d.pmf(xs) if name in DISCRETE else d.pdf(xs)
-        ref_cdf = d.cdf(xs)
+        # CDF discreta: F(x) = F(⌊x⌋). (scipy.hypergeom.cdf devuelve nan en x no enteros.)
+        ref_cdf = d.cdf(np.floor(xs)) if name in DISCRETE else d.cdf(xs)
         for x, js, ref in zip(xs, ev["dens"], ref_dens):
             n_checks += 1
             if not close(from_js(js), float(ref)):
