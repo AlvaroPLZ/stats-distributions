@@ -23,9 +23,11 @@ Cada distribución tiene:
 | Familia | Distribución | Ejemplo |
 |---|---|---|
 | Intentos y goles | Binomial | Goles en una tanda de 10 penales |
+| | Hipergeométrica | Delanteros entre 11 titulares sorteados sin reemplazo |
 | | Geométrica | Tiros hasta el primer gol |
 | | Binomial Negativa | Tiros hasta el k-ésimo gol |
 | Goles en el tiempo | Poisson | Goles por partido |
+| | Exponencial | Minuto del primer gol |
 | | Gamma | Minuto del k-ésimo gol |
 | Jugadores y dinero | Normal | Estatura de los jugadores |
 | | Log-normal | Salarios del plantel |
@@ -60,9 +62,11 @@ posterior, el intervalo de credibilidad del 95 % y la predictiva Beta-Binomial p
 | Distribución | Parámetros en la app | scipy |
 |---|---|---|
 | Binomial | n penales, p | `binom(n, p)` |
+| Hipergeométrica | N convocados, K delanteros, n titulares | `hypergeom(M=N, n=K, N=n)` |
 | Geométrica | p; **tiros totales** (1, 2, …) | `geom(p)` |
 | Binomial Negativa | k goles, p; **tiros totales** (k, k+1, …) | `nbinom(k, p, loc=k)` |
 | Poisson | λ goles por partido | `poisson(λ)` |
+| Exponencial | λ goles por partido; tasa por minuto r = λ/90 | `expon(scale=90/λ)` |
 | Gamma | k (entero), λ goles por partido; tasa por minuto r = λ/90 | `gamma(a=k, scale=90/λ)` |
 | Normal | μ, σ (cm) | `norm(μ, σ)` |
 | Log-normal | mediana (MDP), σ de ln X | `lognorm(s=σ, scale=mediana)` |
@@ -72,7 +76,7 @@ posterior, el intervalo de credibilidad del 95 % y la predictiva Beta-Binomial p
 | Beta (prior/posterior) | α, β | `beta(α, β)` |
 | Predictiva | m próximos penales, α′, β′ | `betabinom(m, α′, β′)` |
 
-La Poisson y la Gamma comparten λ, con una casilla para desvincularlas. En la Pareto, la media es ∞ si
+La Poisson, la Exponencial y la Gamma comparten λ, con una casilla para desvincularlas. En la Pareto, la media es ∞ si
 α ≤ 1 y la varianza es ∞ si α ≤ 2.
 
 ## Verificación de las fórmulas
@@ -81,7 +85,7 @@ Todas las funciones de [`js/dist.js`](js/dist.js) se comparan contra `scipy.stat
 [`tests/verify_scipy.py`](tests/verify_scipy.py). El script revisa:
 
 - **Valores puntuales:** PMF/PDF, CDF, media, varianza y cuantiles en una malla de parámetros, incluidos
-  puntos fuera del soporte, con tolerancia relativa de 1e-9. Son 5 962 comprobaciones.
+  puntos fuera del soporte, con tolerancia relativa de 1e-9. Son 6 102 comprobaciones.
 - **Muestreadores:** prueba KS (continuas) o χ² (discretas) con 20 000 muestras.
 - **La identidad Poisson–Gamma.**
 

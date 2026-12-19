@@ -1,4 +1,4 @@
-// Familia 1 — Intentos y goles: Binomial, Geométrica, Binomial Negativa.
+// Familia 1 — Intentos y goles: Binomial, Hipergeométrica, Geométrica, Binomial Negativa.
 import { fmt } from '../ui.js';
 
 const pct = (v) => `${Math.round(v * 100)} %`;
@@ -46,6 +46,58 @@ export const binomial = {
       una Normal cuando $n$ es grande (prueba $n = 30$, $p = 0.5$).</li>
     </ul>`,
   scipy: 'stats.binom(n, p)',
+};
+
+export const hypergeom = {
+  id: 'hipergeometrica',
+  dist: 'hypergeom',
+  title: 'Hipergeométrica',
+  question: 'Si el DT sortea a los titulares, ¿cuántos delanteros salen?',
+  story: `<p>Una convocatoria de <strong>N jugadores</strong> incluye <strong>K delanteros</strong>. Un DT muy
+    indeciso sortea a sus <strong>n titulares</strong>, sin repetir a nadie. $X$ es el número de delanteros
+    entre los titulares. Parece una Binomial, pero hay una diferencia clave: cada jugador que sale ya no
+    puede volver a salir, así que lo que queda cambia con cada elección y las elecciones
+    <strong>no son independientes</strong>.</p>`,
+  params: [
+    { key: 'N', label: 'Jugadores convocados', symbol: 'N', min: 15, max: 30, step: 1, value: 23, unit: 'jugadores',
+      help: 'Tamaño de la convocatoria: el grupo del que se sortea.' },
+    { key: 'K', label: 'Delanteros en la convocatoria', symbol: 'K', min: 1, max: 10, step: 1, value: 6, unit: 'delanteros',
+      help: 'Cuántos de los convocados son delanteros.' },
+    { key: 'n', label: 'Titulares sorteados', symbol: 'n', min: 1, max: 15, step: 1, value: 11, unit: 'titulares',
+      help: 'Cuántos jugadores se eligen, sin repetir.' },
+  ],
+  fullSupport: true,
+  xName: 'Delanteros',
+  xTitle: 'Delanteros entre los titulares (X)',
+  unit: 'delanteros',
+  sampleNoun: ['sorteo simulado', 'sorteos simulados'],
+  simHelp: 'Cada muestra es un sorteo: se eligen los $n$ titulares uno por uno, sin repetir, y se cuentan los delanteros.',
+  formulas: {
+    density: 'P(X = k) = \\dfrac{\\binom{K}{k}\\binom{N-K}{n-k}}{\\binom{N}{n}}, \\qquad \\max(0,\\, n-N+K) \\le k \\le \\min(n, K)',
+    cdf: 'F(x) = \\sum_{k \\le \\lfloor x \\rfloor} \\dfrac{\\binom{K}{k}\\binom{N-K}{n-k}}{\\binom{N}{n}}',
+    mean: 'n\\,\\dfrac{K}{N}',
+    variance: 'n\\,\\dfrac{K}{N}\\,\\dfrac{N-K}{N}\\,\\dfrac{N-n}{N-1}',
+  },
+  statsNote: ({ N, K, n }) => {
+    const p = K / N;
+    const vBin = n * p * (1 - p);
+    const vHyp = vBin * (N - n) / (N - 1);
+    return `Una Binomial con la misma $p = K/N = ${fmt(p, 3)}$ (sorteo <em>con</em> reemplazo) tendría varianza
+      ${fmt(vBin, 2)}; sin reemplazo es ${fmt(vHyp, 2)}. El factor de corrección es $\\tfrac{N-n}{N-1} = ${fmt((N - n) / (N - 1), 3)}$.`;
+  },
+  notes: `<p><strong>Con o sin reemplazo:</strong> la media es la misma que en la Binomial ($np$ con $p = K/N$), pero
+    la varianza se multiplica por $\\frac{N-n}{N-1} < 1$. Sacar sin reemplazo da resultados más predecibles,
+    porque cada delantero que sale deja menos delanteros disponibles.</p>
+    <ul>
+      <li>Si sorteas a <strong>todos</strong> ($n = N$), salen exactamente los $K$ delanteros y la varianza es 0.
+      Pruébalo con $N = 15$ y $n = 15$.</li>
+      <li>Si la convocatoria es enorme comparada con $n$, sacar uno casi no cambia lo que queda y la
+      Hipergeométrica se parece a una Binomial$(n, K/N)$.</li>
+      <li>Aparece en el control de calidad (lotes defectuosos), en las loterías y en la prueba exacta de Fisher.</li>
+      <li><strong>Ojo con los nombres en scipy:</strong> <code>hypergeom(M, n, N)</code> usa $M$ para el total,
+      $n$ para los «éxitos» y $N$ para las extracciones, justo al revés de la notación de los libros.</li>
+    </ul>`,
+  scipy: 'stats.hypergeom(M=N, n=K, N=n)',
 };
 
 export const geometric = {
@@ -126,8 +178,10 @@ export const FAMILY = {
   short: 'Intentos',
   kicker: 'Familia 1 · discretas',
   title: 'Intentos y goles',
-  intro: `Tres distribuciones que nacen de la misma pieza: un tiro que es gol con probabilidad $p$,
-    repetido de forma independiente (un <em>ensayo de Bernoulli</em>). Cambia solo la pregunta:
-    ¿cuántos goles en $n$ tiros?, ¿cuántos tiros hasta el primer gol?, ¿y hasta $k$ goles?`,
-  items: [binomial, geometric, negbinomial],
+  intro: `Tres distribuciones nacen de la misma pieza: un tiro que es gol con probabilidad $p$, repetido de
+    forma independiente (un <em>ensayo de Bernoulli</em>). Solo cambia la pregunta: ¿cuántos goles en $n$
+    tiros?, ¿cuántos tiros hasta el primer gol?, ¿y hasta $k$ goles? La Hipergeométrica es el contraste:
+    cuenta éxitos igual que la Binomial, pero eligiendo <em>sin reemplazo</em>, así que los intentos ya no
+    son independientes.`,
+  items: [binomial, hypergeom, geometric, negbinomial],
 };

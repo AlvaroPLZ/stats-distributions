@@ -1,4 +1,4 @@
-// Familia 2 — Goles en el tiempo: Poisson y Gamma (con la misma λ).
+// Familia 2 — Goles en el tiempo: Poisson, Exponencial y Gamma (con la misma λ).
 import { el, fmt, fmtFixed } from '../ui.js';
 import { PoissonGammaPanel } from '../panels.js';
 
@@ -8,6 +8,19 @@ const lambdaParam = {
   format: (v) => `${fmtFixed(v, 1)} por partido`,
   help: 'Cuántos goles hay en promedio en 90 minutos de juego.',
 };
+
+/** Casilla «Usar la misma λ que en la Poisson» (Exponencial y Gamma). */
+function linkControl(id) {
+  return (section) => {
+    section.linked = true;
+    const box = el('input', { type: 'checkbox', id, checked: true });
+    box.addEventListener('change', () => {
+      section.linked = box.checked;
+      if (box.checked) section.onLinkRestored?.();
+    });
+    return el('label', { class: 'check', for: id }, [box, ' Usar la misma λ que en la Poisson']);
+  };
+}
 
 export const poisson = {
   id: 'poisson',
@@ -46,6 +59,50 @@ export const poisson = {
   scipy: 'stats.poisson(λ)',
 };
 
+export const exponential = {
+  id: 'exponencial',
+  dist: 'exponential',
+  title: 'Exponencial',
+  question: '¿En qué minuto cae el primer gol?',
+  story: `<p>Si los goles llegan al azar a un ritmo de $\\lambda$ por partido (tasa $r = \\lambda/90$ por minuto),
+    la espera $T$ hasta el <strong>primer gol</strong> es Exponencial. Es la versión continua de la Geométrica:
+    en lugar de contar tiros, medimos minutos. Si $T$ pasa de 90, ese partido terminó 0 a 0 y el reloj sigue
+    contando minutos de juego acumulados.</p>`,
+  params: [{ ...lambdaParam, help: 'La misma λ que en la Poisson: goles promedio en 90 minutos.' }],
+  extraControls: linkControl('exp-link'),
+  rangeQ: [0, 0.99],
+  xName: 'Minuto',
+  xTitle: 'Minutos de juego hasta el primer gol (T)',
+  unit: 'min',
+  unitSq: 'min²',
+  xDigits: 1,
+  statDigits: 1,
+  sampleNoun: ['espera simulada', 'esperas simuladas'],
+  simHelp: 'Transformada inversa: con $U$ uniforme, $T = -\\ln(U)/r$, donde $r = \\lambda/90$.',
+  formulas: {
+    density: 'f(t) = r\\,e^{-r t}, \\qquad t \\ge 0,\; r = \\dfrac{\\lambda}{90}',
+    cdf: 'F(t) = 1 - e^{-r t}',
+    mean: '\\dfrac{1}{r} = \\dfrac{90}{\\lambda}',
+    variance: '\\dfrac{1}{r^{2}}',
+  },
+  statsNote: ({ lambda }) => {
+    const r = lambda / 90;
+    return `Probabilidad de gol en los <strong>primeros 15 minutos</strong>: ${fmt(-Math.expm1(-15 * r), 3)}.
+      Probabilidad de que no haya gol en 90 minutos: $e^{-\\lambda} = ${fmt(Math.exp(-lambda), 4)}$, el mismo
+      0 a 0 que calcula la Poisson.`;
+  },
+  notes: `<p><strong>Falta de memoria:</strong> $P(T > s + t \\mid T > s) = P(T > t)$. Si van 60 minutos sin goles,
+    la espera que falta desde ahí tiene la misma distribución que al inicio del partido: no «ya toca» un gol.
+    Es la única distribución continua con esta propiedad (la Geométrica es su gemela discreta).</p>
+    <ul>
+      <li>Es la Gamma con $k = 1$ y la Weibull con $k = 1$ (riesgo constante).</li>
+      <li>Su media y su desviación estándar son iguales: $1/r$.</li>
+      <li>Conecta con la Poisson: $P(T > t) = e^{-rt} = P(N(t) = 0)$, «el primer gol todavía no llega» es lo
+      mismo que «hasta el minuto $t$ hubo cero goles».</li>
+    </ul>`,
+  scipy: 'stats.expon(scale=90/λ)',
+};
+
 export const gamma = {
   id: 'gamma',
   dist: 'gamma',
@@ -60,15 +117,7 @@ export const gamma = {
       format: (v) => `gol #${v}`, help: '¿Esperamos el primer gol, el segundo, el tercero…?' },
     { ...lambdaParam, help: 'La misma λ que en la Poisson: goles promedio en 90 minutos.' },
   ],
-  extraControls(section) {
-    section.linked = true;
-    const box = el('input', { type: 'checkbox', id: 'gamma-link', checked: true });
-    box.addEventListener('change', () => {
-      section.linked = box.checked;
-      if (box.checked) section.onLinkRestored?.();
-    });
-    return el('label', { class: 'check', for: 'gamma-link' }, [box, ' Usar la misma λ que en la Poisson']);
-  },
+  extraControls: linkControl('gamma-link'),
   rangeQ: [0, 0.995],
   xName: 'Minuto',
   xTitle: 'Minutos de juego hasta el k-ésimo gol (Tₖ)',
@@ -114,15 +163,22 @@ export const FAMILY = {
   short: 'Tiempo',
   kicker: 'Familia 2 · discreta y continua',
   title: 'Goles en el tiempo',
-  intro: `Si los goles llegan al azar a un ritmo constante, hay dos preguntas naturales: <em>¿cuántos</em>
-    goles caben en un partido? (Poisson, discreta) y <em>¿cuánto hay que esperar</em> para ver $k$ goles?
-    (Gamma, continua). Son dos caras del mismo proceso y comparten el parámetro $\\lambda$.`,
-  items: [poisson, gamma, { id: 'poisson-gamma', tocLabel: 'Poisson ↔ Gamma', create: (registry) => new PoissonGammaPanel(registry) }],
+  intro: `Si los goles llegan al azar a un ritmo constante, surgen tres preguntas naturales: <em>¿cuántos</em>
+    goles caben en un partido? (Poisson, discreta), <em>¿cuánto hay que esperar</em> al primer gol?
+    (Exponencial) ¿y al gol número $k$? (Gamma). Son caras del mismo proceso y comparten el parámetro $\\lambda$.`,
+  items: [poisson, exponential, gamma, { id: 'poisson-gamma', tocLabel: 'Poisson ↔ Gamma', create: (registry) => new PoissonGammaPanel(registry) }],
+  // Poisson, Exponencial y Gamma comparten λ mientras su casilla esté marcada.
   link(registry) {
     const P = registry.get('poisson');
-    const G = registry.get('gamma');
-    P.onParamChange((key, v) => { if (G.linked && key === 'lambda') G.setParam('lambda', v); });
-    G.onParamChange((key, v) => { if (G.linked && key === 'lambda') P.setParam('lambda', v); });
-    G.onLinkRestored = () => G.setParam('lambda', P.values.lambda, { notify: true });
+    const linked = [registry.get('exponencial'), registry.get('gamma')];
+    const broadcast = (source, v) => {
+      if (source !== P) P.setParam('lambda', v);
+      for (const s of linked) if (s !== source && s.linked) s.setParam('lambda', v);
+    };
+    P.onParamChange((key, v) => { if (key === 'lambda') broadcast(P, v); });
+    for (const s of linked) {
+      s.onParamChange((key, v) => { if (key === 'lambda' && s.linked) broadcast(s, v); });
+      s.onLinkRestored = () => s.setParam('lambda', P.values.lambda, { notify: true });
+    }
   },
 };
